@@ -363,7 +363,8 @@ const PL={
  kedesh:{n:'קדש',a:[33.11,35.53],sm:1},
  damascus:{n:'דמשק',a:[33.51,36.29],c:1},
  hermon:{n:'החרמון',a:[33.41,35.86],mt:1},
- bostra:{n:'בצרה',a:[32.52,36.48]}
+ bostra:{n:'בצרה',a:[32.52,36.48]},
+ beitar:{n:'ביתר',a:[31.732,35.135],c:1}
 };
 /* ============ SOURCES / STORIES ============ */
 const S={
@@ -408,6 +409,9 @@ const S={
  jlmCount:{r:'יוספוס, מלחמות ו, 422–427',tg:'src',q:'256,500 קרבנות פסח.'},
  coastIntro:{r:'שחזור לפי המחקר',tg:'rec',q:'הדרך הארוכה ביותר: יורדים לחוף, הולכים לאורך <b>דרך הים</b> בין ערי נמל גויות, ועולים לירושלים במעלה בית חורון.'},
  jordanIntro:{r:'שחזור לפי המחקר',tg:'rec',q:'הדרך הבטוחה יותר: יורדים לעמק הירדן, <b>חוצים לעבר הירדן</b> ועוקפים את השומרון. ארוכה בכמה ימים, אבל הולכים בין יהודים.'},
+ betarBg:{r:'רקע היסטורי',tg:'bg',q:'עיר מבצר יהודית על הר מדרום-מערב לירושלים. כ-65 שנה אחרי חורבן הבית, במרד <b>בר כוכבא</b>, הייתה ביתר המבצר האחרון של המורדים. היא נפלה לרומאים בשנת 135 לספירה, ובכך הסתיים המרד.'},
+ betarM:{r:'משנה תענית ד, ו',tg:'src',q:'בתשעה באב נגזר על אבותינו שלא יכנסו לארץ, וחרב הבית בראשונה ובשניה, <b>ונלכדה ביתר</b>, ונחרשה העיר.'},
+ betarG:{r:'בבלי גיטין נז, א',tg:'src',q:'<b>אשקא דריספק חריב ביתר</b>. דהוו נהיגי בביתר, דכי הוה מתיליד ינוקא <b>שתלי ארזא</b>, וכי הוה מתיליד ינוקתא הוו <b>שתלי תורניתא</b>. וכי הוו מינסבי, קייצי להו ועבדו גננא. יומא חד הוה קא חלפא <b>ברתיה דקיסר</b>, אתבר שקא דריספק, קצו ארזא ועיילו לה. אתו נפול עלייהו ומחונהו. אמרו ליה לקיסר: <b>מרדו בך יהודאי</b>, ואתא עלייהו.',note:'בעברית: בגלל מוט של עגלה נחרבה ביתר. בביתר נהגו לשתול ארז כשנולד בן ואורן כשנולדה בת, וכשהתחתנו כרתו את העצים ועשו מהם חופה. יום אחד עברה בת הקיסר, ומוט העגלה שלה נשבר. אנשיה כרתו ארז כזה, והיהודים התנפלו עליהם והכו אותם. אמרו לקיסר: היהודים מרדו בך – והוא יצא נגדם למלחמה.'},
  sleep:{r:'שחזור',tg:'rec',q:'אין מקור שמפרט היכן בדיוק לנו עולי הרגל. מקום הלינה כאן הוא <b>הערכה לפי קצב ההליכה</b>.'}
 };
 const START={
@@ -420,8 +424,8 @@ const START={
  magdala:{g:'מ',sub:'עיירת הדייגים',d:'עיירה על חוף הכנרת, צפונית לטבריה.',s:['magdala']}
 };
 /* story markers on map */
-const LAB={tzfat:[10,4,'end'],kfarhananya:[-10,4,'start'],magdala:[10,4,'end'],tveria:[10,5,'end'],sennabris:[9,8,'end'],yodfat:[-10,4,'start'],tzipori:[-10,5,'start'],natzrat:[-8,12,'start'],tavor:[10,4,'end'],adumim:[0,20,'middle'],pella:[9,4,'end'],beitshean:[-10,4,'start'],ginae:[-10,4,'start'],sebaste:[-10,4,'start'],shechem:[10,4,'end'],akraba:[9,4,'end'],beitel:[-10,4,'start'],shilo:[-10,4,'start'],beithoron:[-10,4,'start'],emmaus:[-10,4,'start'],jericho:[0,-11,'middle'],betharam:[10,4,'end'],susita:[9,4,'end'],beitlehem:[-9,8,'start'],jezreel:[-10,4,'start'],amathus:[9,4,'end'],gadara:[9,4,'end'],kedesh:[9,4,'end'],lod:[-10,4,'start'],antipatris:[10,4,'end'],caesarea:[-10,4,'start'],geva:[-9,4,'start']};
-const STORY=[['ginae',['ginaeA'],'הרצח בגֵמָן (גינאה)'],['sebaste',['sebaste'],'גדוד סבסטי'],['akraba',['akraba'],'הפשיטות בעקרבה'],['tyre',['tyre'],'המשפט בצור'],['lod',['lod'],'המשפט בלוד'],['caesarea',['caesarea'],'עיר הנציב'],['tveria',['tveria'],'עיר על קברים'],['tzipori',['tzipori'],'המבצר של הגליל'],['jericho',['tamid'],'שומעים את המקדש'],['shechem',['shechem'],'הר גריזים'],['shilo',['shilo'],'שילה'],['beithoron',['beithoron'],'מעלה בית חורון'],['beitshean',['beitshean'],'עיר יוונית'],['jlm',['avot','agrippas','cestius'],'ירושלים'],['kfarhananya',['shviit'],'גבול הגליל'],['yodfat',['yodfat'],'47 יום'],['gushhalav',['gushhalav'],'יוחנן מגוש חלב'],['tzfat',['tzfat'],'ספ']];
+const LAB={beitar:[-10,4,'start'],tzfat:[10,4,'end'],kfarhananya:[-10,4,'start'],magdala:[10,4,'end'],tveria:[10,5,'end'],sennabris:[9,8,'end'],yodfat:[-10,4,'start'],tzipori:[-10,5,'start'],natzrat:[-8,12,'start'],tavor:[10,4,'end'],adumim:[0,20,'middle'],pella:[9,4,'end'],beitshean:[-10,4,'start'],ginae:[-10,4,'start'],sebaste:[-10,4,'start'],shechem:[10,4,'end'],akraba:[9,4,'end'],beitel:[-10,4,'start'],shilo:[-10,4,'start'],beithoron:[-10,4,'start'],emmaus:[-10,4,'start'],jericho:[0,-11,'middle'],betharam:[10,4,'end'],susita:[9,4,'end'],beitlehem:[-9,8,'start'],jezreel:[-10,4,'start'],amathus:[9,4,'end'],gadara:[9,4,'end'],kedesh:[9,4,'end'],lod:[-10,4,'start'],antipatris:[10,4,'end'],caesarea:[-10,4,'start'],geva:[-9,4,'start']};
+const STORY=[['ginae',['ginaeA'],'הרצח בגֵמָן (גינאה)'],['sebaste',['sebaste'],'גדוד סבסטי'],['akraba',['akraba'],'הפשיטות בעקרבה'],['tyre',['tyre'],'המשפט בצור'],['lod',['lod'],'המשפט בלוד'],['caesarea',['caesarea'],'עיר הנציב'],['tveria',['tveria'],'עיר על קברים'],['tzipori',['tzipori'],'המבצר של הגליל'],['jericho',['tamid'],'שומעים את המקדש'],['shechem',['shechem'],'הר גריזים'],['shilo',['shilo'],'שילה'],['beithoron',['beithoron'],'מעלה בית חורון'],['beitshean',['beitshean'],'עיר יוונית'],['jlm',['avot','agrippas','cestius'],'ירושלים'],['kfarhananya',['shviit'],'גבול הגליל'],['yodfat',['yodfat'],'47 יום'],['gushhalav',['gushhalav'],'יוחנן מגוש חלב'],['tzfat',['tzfat'],'ספ'],['beitar',['betarBg','betarG','betarM'],'נלכדה ביתר']];
 
 /* ============ ROUTES ============ */
 const ROUTES={
