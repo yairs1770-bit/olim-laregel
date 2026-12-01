@@ -542,9 +542,9 @@ const FULL={x:-20,y:-10,w:W+40,h:H+20};
 const focus=(la,lo,w)=>{const[x,y]=P(la,lo);return{x:x-w/2,y:y-w*.55,w,h:w*1.1}};
 function sideOffset(v){if(!$('#side').classList.contains('on')||innerWidth<820)return v;const frac=440/innerWidth;return{...v,x:v.x-v.w*frac*.9,w:v.w*(1+frac*.9)}}
 let dragMoved=false;
-{let d=null;map.addEventListener('pointerdown',e=>{stopCam();d={x:e.clientX,y:e.clientY,v:{...vb}};dragMoved=false;map.setPointerCapture(e.pointerId)});
- map.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6){dragMoved=true;map.classList.add('drag');d.dx=dx;d.dy=dy;map.style.transform=`translate(${dx}px,${dy}px)`}});
- const up=()=>{if(d&&d.dx!==undefined){const a=aspectFix(d.v);const s=a.w/map.clientWidth;map.style.transform='';setVB({...d.v,x:d.v.x-d.dx*s,y:d.v.y-d.dy*s})}d=null;map.classList.remove('drag');setTimeout(()=>dragMoved=false,30)};map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
+{let d=null;map.addEventListener('pointerdown',e=>{stopCam();d={x:e.clientX,y:e.clientY,v:{...vb},id:e.pointerId};dragMoved=false});
+ map.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6){if(!dragMoved){try{map.setPointerCapture(d.id)}catch(_){}}dragMoved=true;map.classList.add('drag');d.dx=dx;d.dy=dy;map.style.transform=`translate(${dx}px,${dy}px)`}});
+ const up=()=>{if(d&&d.dx!==undefined){const a=aspectFix(d.v);const s=a.w/map.clientWidth;map.style.transform='';setVB({...d.v,x:d.v.x-d.dx*s,y:d.v.y-d.dy*s})}d=null;map.classList.remove('drag');setTimeout(()=>dragMoved=false,30)};map.addEventListener('pointerup',up);addEventListener('pointerup',()=>{if(d)up()});map.addEventListener('pointercancel',up);
  map.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.15:1/1.15,e)},{passive:false})}
 function zoomBy(f,e){stopCam();const a=aspectFix(vb);let px=.5,py=.5;if(e){const r=map.getBoundingClientRect();px=(e.clientX-r.left)/r.width;py=(e.clientY-r.top)/r.height}const nw=Math.min(W*2.2,Math.max(90,vb.w*f));const k=nw/vb.w;const cx=a.x+a.w*px,cy=a.y+a.h*py;setVB({x:cx-(cx-vb.x)*k,y:cy-(cy-vb.y)*k,w:vb.w*k,h:vb.h*k})}
 $('#zIn').onclick=()=>zoomBy(1/1.4);$('#zOut').onclick=()=>zoomBy(1.4);$('#zFit').onclick=()=>cam(sideOffset(FULL),900);
