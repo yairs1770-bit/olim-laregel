@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
 #stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 40% 45%,#16233a 0%,#0b0f17 70%)}
-#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;will-change:transform;transform-origin:0 0;contain:strict}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
 #spotH,#nightH{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s}
 #spotH{--x:50%;--y:50%;--r:100px;background:radial-gradient(circle at var(--x) var(--y),rgba(3,5,10,0) 0,rgba(3,5,10,0) var(--r),rgba(3,5,10,.93) calc(var(--r)*1.9))}
 #nightH{background:rgba(8,16,40,.58);transition:opacity 1.2s}
@@ -534,17 +534,17 @@ function applyScale(s){lastS=s;if(!SC)SC={mk:[...map.querySelectorAll('.mk,.stor
  const wk=document.querySelector('#walker');if(wk&&wk.dataset.x)wk.setAttribute('transform',`translate(${wk.dataset.x},${wk.dataset.y}) scale(${Math.max(.45,s)})`);
  document.querySelectorAll('#fires .fire').forEach(f=>f.setAttribute('transform',`translate(${f.dataset.x},${f.dataset.y}) scale(${Math.max(.4,s)*.9})`))}
 let camAnim=0,camRun=null;
-function stopCam(){if(camRun){camAnim++;const v=camRun.vt;camRun=null;map.style.transform='';setVB(v)}}
-function cam(t,dur=1400){stopCam();return new Promise(res=>{const id=++camAnim;const a0=aspectFix(vb),a1=aspectFix(t);const Wp=map.clientWidth;const t0=performance.now();const run={vt:a0};camRun=run;const e=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
- const f=n=>{if(id!==camAnim)return res();const k=Math.min(1,(n-t0)/dur),q=e(k);const vt={x:a0.x+(a1.x-a0.x)*q,y:a0.y+(a1.y-a0.y)*q,w:a0.w+(a1.w-a0.w)*q,h:a0.h+(a1.h-a0.h)*q};run.vt=vt;
-  if(k<1){const sc=a0.w/vt.w;map.style.transform=`translate(${(a0.x-vt.x)*Wp/vt.w}px,${(a0.y-vt.y)*Wp/vt.w}px) scale(${sc})`;requestAnimationFrame(f)}else{camRun=null;map.style.transform='';setVB(t);res()}};requestAnimationFrame(f)})}
+function stopCam(){if(camRun){camAnim++;camRun=null}}
+function cam(t,dur=1400){stopCam();return new Promise(res=>{const id=++camAnim;const a0=aspectFix(vb),a1=aspectFix(t);const t0=performance.now();const run={vt:a0};camRun=run;const e=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
+ const f=n=>{if(id!==camAnim)return res();const k=Math.min(1,(n-t0)/dur),q=e(k);const vt={x:a0.x+(a1.x-a0.x)*q,y:a0.y+(a1.y-a0.y)*q,w:a0.w+(a1.w-a0.w)*q,h:a0.h+(a1.h-a0.h)*q};run.vt=vt;setVB(vt);
+  if(k<1)requestAnimationFrame(f);else{camRun=null;setVB(t);res()}};requestAnimationFrame(f)})}
 const FULL={x:-20,y:-10,w:W+40,h:H+20};
 const focus=(la,lo,w)=>{const[x,y]=P(la,lo);return{x:x-w/2,y:y-w*.55,w,h:w*1.1}};
 function sideOffset(v){if(!$('#side').classList.contains('on')||innerWidth<820)return v;const frac=440/innerWidth;return{...v,x:v.x-v.w*frac*.9,w:v.w*(1+frac*.9)}}
 let dragMoved=false;
 {let d=null;map.addEventListener('pointerdown',e=>{stopCam();d={x:e.clientX,y:e.clientY,v:{...vb},id:e.pointerId};dragMoved=false});
- map.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6){if(!dragMoved){try{map.setPointerCapture(d.id)}catch(_){}}dragMoved=true;map.classList.add('drag');d.dx=dx;d.dy=dy;map.style.transform=`translate(${dx}px,${dy}px)`}});
- const up=()=>{if(d&&d.dx!==undefined){const a=aspectFix(d.v);const s=a.w/map.clientWidth;map.style.transform='';setVB({...d.v,x:d.v.x-d.dx*s,y:d.v.y-d.dy*s})}d=null;map.classList.remove('drag');setTimeout(()=>dragMoved=false,30)};map.addEventListener('pointerup',up);addEventListener('pointerup',()=>{if(d)up()});map.addEventListener('pointercancel',up);
+ map.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6){if(!dragMoved){try{map.setPointerCapture(d.id)}catch(_){}}dragMoved=true;map.classList.add('drag');d.dx=dx;d.dy=dy;if(!d.raf){d.raf=requestAnimationFrame(()=>{if(!d)return;d.raf=0;const a=aspectFix(d.v);const s=a.w/map.clientWidth;setVB({...d.v,x:d.v.x-d.dx*s,y:d.v.y-d.dy*s})})}}});
+ const up=()=>{if(d&&d.dx!==undefined){const a=aspectFix(d.v);const s=a.w/map.clientWidth;setVB({...d.v,x:d.v.x-d.dx*s,y:d.v.y-d.dy*s})}d=null;map.classList.remove('drag');setTimeout(()=>dragMoved=false,30)};map.addEventListener('pointerup',up);addEventListener('pointerup',()=>{if(d)up()});map.addEventListener('pointercancel',up);
  map.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.15:1/1.15,e)},{passive:false})}
 function zoomBy(f,e){stopCam();const a=aspectFix(vb);let px=.5,py=.5;if(e){const r=map.getBoundingClientRect();px=(e.clientX-r.left)/r.width;py=(e.clientY-r.top)/r.height}const nw=Math.min(W*2.2,Math.max(90,vb.w*f));const k=nw/vb.w;const cx=a.x+a.w*px,cy=a.y+a.h*py;setVB({x:cx-(cx-vb.x)*k,y:cy-(cy-vb.y)*k,w:vb.w*k,h:vb.h*k})}
 $('#zIn').onclick=()=>zoomBy(1/1.4);$('#zOut').onclick=()=>zoomBy(1.4);$('#zFit').onclick=()=>cam(sideOffset(FULL),900);
@@ -552,9 +552,9 @@ addEventListener('resize',()=>setVB(vb));
 
 /* ============ SPOTLIGHT ============ */
 function animAttr(elm,attr,to,dur){return new Promise(r=>{const from=parseFloat(elm.getAttribute(attr))||0,t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/dur);const e=1-(1-k)**3;elm.setAttribute(attr,from+(to-from)*e);k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
-function scr(la,lo){const a=aspectFix(vb);const[x,y]=P(la,lo);return[(x-a.x)/a.w*map.clientWidth,(y-a.y)/a.h*map.clientHeight]}
+function scr(la,lo,v){const a=aspectFix(v||vb);const[x,y]=P(la,lo);return[(x-a.x)/a.w*map.clientWidth,(y-a.y)/a.h*map.clientHeight]}
 function animVar(e,v,from,to,dur){return new Promise(r=>{const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/dur);const q=1-(1-k)**3;e.style.setProperty(v,(from+(to-from)*q)+'px');k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
-function spot(la,lo,r){const s=$('#spotH');const[x,y]=scr(la,lo);const rp=r*map.clientWidth/aspectFix(vb).w;s.style.setProperty('--x',x+'px');s.style.setProperty('--y',y+'px');animVar(s,'--r',rp*3,rp,1300);s.style.opacity=1;return wait(900)}
+function spot(la,lo,r,v){const s=$('#spotH');const[x,y]=scr(la,lo,v);const rp=r*map.clientWidth/aspectFix(v||vb).w;s.style.setProperty('--x',x+'px');s.style.setProperty('--y',y+'px');animVar(s,'--r',rp*3,rp,1300);s.style.opacity=1;return wait(900)}
 function spotOff(){$('#spotH').style.opacity=0;return wait(800)}
 
 /* ============ UI HELPERS ============ */
@@ -613,7 +613,7 @@ function openLegend(){const body=`<p>ממלכת הורדוס בשיא גודלה
 <div class="lbl">כל האזורים</div><div class="seg" style="flex-wrap:wrap">${REG.map(r=>`<button data-r="${r.id}">${r.n}</button>`).join('')}</div>`;
  showCard({kick:'מקרא',title:'ארץ ישראל והארצות שמסביב',body,acts:[{l:'סגירה',p:1}]});
  $('#card').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{hideCard();setTimeout(()=>openRegion(REG.find(r=>r.id===b.dataset.r)),350)})}
-async function openStory(pid,keys,title){if(cardOpen()||(st.busy&&st.stage===3))return;if(pid==='ginae'){st.busy=true;await ginaeSaga(false);st.busy=false;return}const p=PL[pid];const old={...vb};await cam(focus(...p.a,200),900);spot(...p.a,60);
+async function openStory(pid,keys,title){if(cardOpen()||(st.busy&&st.stage===3))return;if(pid==='ginae'){st.busy=true;await ginaeSaga(false);st.busy=false;return}const p=PL[pid];const old={...vb};const tv=focus(...p.a,200);cam(tv,900);await wait(300);spot(...p.a,60,tv);
  await showCard({kick:'סיפור מהמקורות · '+esc(p.n),title,glyph:p.n[0],body:keys.map((k,i)=>srcHTML(k,i)).join(''),acts:[{l:'סגירה',p:1}]});
  await spotOff();if(st.stage!==3)cam(old,900)}
 
@@ -625,9 +625,9 @@ const SAGA=[
  {at:'tyre',t:'פרק ד · המשפט',r:'יוספוס, מלחמות היהודים ב, 239–244 (תרגום חופשי)',q:'ראשי השומרונים הלכו <b>לצור</b>, אל נציב סוריה קוודרטוס, ודרשו להעניש את הפושטים. גם ראשי היהודים, ובהם יונתן בן חנן הכהן הגדול, באו לצור: השומרונים התחילו ברצח, וקומנוס לא העניש את הרוצחים. קוודרטוס דחה את הדיון עד שיבוא בעצמו לארץ. בקיסריה צלב את השבויים, <b>ובלוד ערף את ראשיהם של שמונה עשר יהודים</b>. את הכהנים הגדולים ואת ראשי השומרונים שלח לקיסר ברומא.',also:'lod'},
  {at:'jlm',t:'פרק ה · הסוף ברומא',r:'יוספוס, מלחמות היהודים ב, 244–246 (תרגום חופשי)',q:'קוודרטוס עלה מלוד לירושלים, <b>ומצא את העם חוגג את החג בשקט</b>. ברומא שמע הקיסר את שני הצדדים. <b>אגריפס עמד לצד היהודים</b>, ורבים מהחשובים לצד קומנוס. הקיסר פסק <b>שהשומרונים אשמים</b>: הוציא להורג שלושה מראשיהם, <b>הגלה את קומנוס</b>, ואת הקצין קלר שלח כבול לירושלים – לגרור אותו ברחובות העיר ולהמיתו.'}
 ];
-async function ginaeSaga(inJourney){hint();const back={...vb};snd('whoosh');await cam(focus(...PL.ginae.a,220),1300);await spot(...PL.ginae.a,55);
+async function ginaeSaga(inJourney){hint();const back={...vb};snd('whoosh');const gv=focus(...PL.ginae.a,220);cam(gv,1100);await wait(400);spot(...PL.ginae.a,55,gv);await wait(500);
  await bigMsg('<span style="color:#ff6b5e;text-shadow:0 0 40px #ea433599,0 4px 0 #0008">גֵּמָן · גינאה</span>','בגבול השומרון והעמק הגדול · סוכות',2400);
- for(let i=0;i<SAGA.length;i++){const c=SAGA[i];if(i>0){const pl=PL[c.at].a;$('#spotH').style.opacity=0;await cam(focus(...pl,c.at==='jlm'?260:240),1200);await spot(...pl,60)}
+ for(let i=0;i<SAGA.length;i++){const c=SAGA[i];if(i>0){const pl=PL[c.at].a;const tv=focus(...pl,c.at==='jlm'?260:240);$('#spotH').style.opacity=0;cam(tv,1000);await wait(450);spot(...pl,60,tv)}
   if(c.also)flashPlace(c.also);
   const v=await showCard({kick:`הסיפור מ"מלחמות היהודים" · ${i+1} מתוך ${SAGA.length}`,title:c.t,glyph:String(i+1),body:srcHTML({r:c.r,tg:'src',q:c.q},0)+(i===SAGA.length-1?srcHTML({r:'השוואה: קדמוניות היהודים כ, 118',tg:'warn',q:'באותו סיפור בספר "קדמוניות" יוספוס כותב <b>שנהרגו רבים</b> מהגליליים, ולא אדם אחד. ושם השוחד הוא הסיבה שקומנוס לא פעל.',note:'שאלה לנוער: למה אותו כותב מספר את הסיפור פעמיים, אחרת?'},1):''),acts:i<SAGA.length-1?[{l:'הפרק הבא',p:1},{l:'דלג לסוף',g:1,v:'skip'}]:[{l:inJourney?'ממשיכים ללכת':'סגירה',p:1}]});
   if(v==='skip'){i=SAGA.length-2;}if(st.cancel)break}
@@ -639,7 +639,7 @@ async function clickPlace(id){if(cardOpen()||st.busy)return;const p=PL[id];
  if(id==='jlm'){openStory('jlm',['avot','agrippas','cestius'],'ירושלים');return}
  const story=STORY.find(s=>s[0]===id);
  if(!p.s||st.stage>1){if(story)openStory(...story);else toast(p.n);return}
- hint();st.busy=true;const S0=START[id];await cam(focus(...p.a,150),1400);await spot(...p.a,48);st.busy=false;snd('whoosh');
+ hint();st.busy=true;const S0=START[id];const tv=focus(...p.a,150);cam(tv,1100);await wait(350);spot(...p.a,48,tv);st.busy=false;snd('whoosh');
  const body=`<p>${esc(S0.d)}</p>${S0.s.map((k,i)=>srcHTML(k,i)).join('')}${S[S0.s[0]].full?`<div class="src more" id="fullsrc"><div class="ref">${tag('src')} ${esc(S[S0.s[0]].r)} – המשנה המלאה</div><div class="q">${S[S0.s[0]].full}</div></div>`:''}`;
  const acts=[{l:'יוצאים מכאן לירושלים',p:1,v:'go'}];if(S[S0.s[0]].full)acts.push({l:'הצג משנה מלאה',keep:1,fn:b=>{const f=$('#fullsrc');f.classList.toggle('show');b.textContent=f.classList.contains('show')?'הסתר משנה מלאה':'הצג משנה מלאה'}});acts.push({l:'חזרה למפה',g:1,v:'back'});
  setStage(1);const r=await showCard({kick:'נקודת יציאה',title:p.n,sub:S0.sub,glyph:S0.g,body,acts});
