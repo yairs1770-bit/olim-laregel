@@ -38,7 +38,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <script>
 {
 /* ---------------- constants & state ---------------- */
-const FX=1.75, PIT=1.2, FLOOR=-3, ZF=1.3, TEND=3.4, COLTOP=4.4;
+const FX=1.75, PIT=1.2, FLOOR=-3, ZF=1.3, TEND=2.9, COLTOP=4.4;
 const S={rashut:'rhr', tz:0, tefach:true, side:-1, step:0};
 const sg=()=>S.side;
 const R_BIG=.3, R_SMALL=.15;
@@ -55,9 +55,9 @@ R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(40,1,.1,300);
-cam.position.set(-1.6,2.3,8.2);
+cam.position.set(-1.9,2.3,8.4);
 const ctl=new THREE.OrbitControls(cam,cv);
-ctl.target.set(.7,-1.0,0);ctl.enablePan=false;ctl.enableDamping=true;ctl.minDistance=4;ctl.maxDistance=22;ctl.maxPolarAngle=Math.PI*.58;ctl.minPolarAngle=Math.PI*.12;
+ctl.target.set(.4,-1.0,0);ctl.enablePan=false;ctl.enableDamping=true;ctl.minDistance=4;ctl.maxDistance=22;ctl.maxPolarAngle=Math.PI*.58;ctl.minPolarAngle=Math.PI*.12;
 
 /* sky + fog */
 {const c=document.createElement('canvas');c.width=8;c.height=512;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);
@@ -182,21 +182,22 @@ function buildTunnel(){
 buildTunnel();
 /* quiet measuring bracket at the rounded end of the tunnel */
 const ruler=new THREE.Group();scene.add(ruler);
-const rulerMat=new THREE.MeshBasicMaterial({color:0xf9c74f,depthTest:false,transparent:true,opacity:.9});
+const rulerMat=new THREE.MeshBasicMaterial({color:0xffc928,depthTest:false,transparent:true});
 function buildRuler(){while(ruler.children.length){const o=ruler.children.pop();o.geometry.dispose();}
-  const r=rad(),y=TYc(),x=TEND+r+.07,h=2*r;
-  const bar=new THREE.Mesh(new THREE.BoxGeometry(.018,h,.018),rulerMat);bar.position.set(x,y,0);
-  const c1=new THREE.Mesh(new THREE.BoxGeometry(.09,.018,.018),rulerMat);c1.position.set(x-.045,y+r,0);
-  const c2=new THREE.Mesh(new THREE.BoxGeometry(.09,.018,.018),rulerMat);c2.position.set(x-.045,y-r,0);
+  const r=rad(),y=TYc(),x=TEND+r+.12,h=2*r;
+  const t=.045,arm=.2;
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(t,h+t,t),rulerMat);bar.position.set(x,y,0);
+  const c1=new THREE.Mesh(new THREE.BoxGeometry(arm,t,t),rulerMat);c1.position.set(x-arm/2+t/2,y+r,0);
+  const c2=new THREE.Mesh(new THREE.BoxGeometry(arm,t,t),rulerMat);c2.position.set(x-arm/2+t/2,y-r,0);
   [bar,c1,c2].forEach(m=>{m.renderOrder=40;ruler.add(m);});}
 buildRuler();
-function measureTex(t){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
-  g.font='600 58px Rubik, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';
-  g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=6;g.fillStyle='#f9c74f';g.fillText(t,256,66);
-  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;return tx;}
+function measureTex(t){const c=document.createElement('canvas');let g=c.getContext('2d');const F='800 92px Rubik, Arial, sans-serif';
+  g.font=F;const w=Math.ceil(((g.measureText(t)||{}).width||420))+28;c.width=w;c.height=128;g=c.getContext('2d');
+  g.font=F;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fillStyle='#ffc928';g.fillText(t,w/2,68);
+  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.userData={aspect:w/128};return tx;}
 let MTEX={big:measureTex('יותר מטפח'),small:measureTex('פחות מטפח')};
 const mLabelMat=new THREE.MeshBasicMaterial({map:MTEX.big,transparent:true,depthTest:false,depthWrite:false});
-const mLabel=new THREE.Mesh(new THREE.PlaneGeometry(.72,.18),mLabelMat);mLabel.renderOrder=41;scene.add(mLabel);
+const mLabel=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mLabelMat);mLabel.renderOrder=41;scene.add(mLabel);
 
 /* ---------------- nefel (neutral wrapped bundle) ---------------- */
 const nefel=new THREE.Group();scene.add(nefel);
@@ -353,7 +354,7 @@ function loop(){
   if(A&&e>.55){place(tagA,new THREE.Vector3(k*FX,COLTOP-.4,0));tagA.style.opacity=1;}else tagA.style.opacity=0;
   if(!A&&e>.85){place(tagB,new THREE.Vector3(0,COLTOP-.4,PZ));tagB.style.opacity=1;}else tagB.style.opacity=0;
   mLabelMat.map=S.tefach?MTEX.big:MTEX.small;
-  mLabel.position.set(k*(TEND-.1),TYc()+rad()+.17,0);mLabel.quaternion.copy(cam.quaternion);
+  {const H=.38,W=H*(mLabelMat.map.userData.aspect||3.5);mLabel.scale.set(W,H,1);mLabel.position.set(k*(TEND+rad()+.12+.1+W/2),TYc(),0);}mLabel.quaternion.copy(cam.quaternion);
   ctl.update();R.render(scene,cam);
 }
 const go=()=>loop();
